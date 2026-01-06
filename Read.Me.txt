@@ -1,0 +1,1 @@
+Bu site Enes Yıldız tarafından yapılmış olup yapımında bostrap 5.3.1 kulanılmış sublıme text aracılı ile kodlanmış ve kodlamada html java dileri kulanılmıştır. 

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MotoWorld</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+body{
+  min-height:100vh;
+  background:linear-gradient(135deg,#0d6efd,#001f54);
+  transition:background .8s ease;
+}
+.carousel-control-prev,
+.carousel-control-next{ width:auto; }
+
+.custom-arrow{
+  font-size:2.2rem;
+  font-weight:900;
+  color:white;
+  padding:8px 14px;
+  border-radius:10px;
+  transition:.3s;
+}
+.custom-arrow:hover{ transform:scale(1.15); }
+
+.arrow-yamaha{background:#0d6efd}
+.arrow-honda{background:#dc3545}
+.arrow-kawasaki{background:#198754}
+
+.brand-slide{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:20px;
+}
+.brand-slide img{
+  width:220px;
+  height:220px;
+  object-fit:contain;
+}
+.brand-slide h3{
+  font-size:3rem;
+  font-weight:700;
+}
+
+.card{
+  transition:.4s;
+}
+.card:hover{
+  transform:translateY(-10px) scale(1.03);
+  box-shadow:0 15px 35px rgba(0,0,0,.4);
+}
+
+#markaBilgi{
+  color:white;
+  font-weight:700;
+}
+.dark-mode .bg-light{
+  background-color:#111 !important;
+  color:white !important;
+}
+
+.dark-mode .card{
+  background-color:#1a1a1a;
+  color:white;
+}
+
+.dark-mode h2,
+.dark-mode h3,
+.dark-mode h5,
+.dark-mode h6,
+.dark-mode p{
+  color:white;
+}
+
+</style>
+</head>
+
+<body id="top">
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+  <div class="container">
+    <img src="resimler/logo.png" style="width:70px; height: 70px; border-radius: 50px;">
+    <a class="navbar-brand fw-bold" href="#top">MotoWorld</a>
+    <ul class="navbar-nav ms-auto">
+      <li class="nav-item"><a class="nav-link" href="#motorlar">Motorlar</a></li>
+      <li class="nav-item"><a class="nav-link" href="#urunler">Ürünler</a></li>
+      <li class="nav-item"><a class="nav-link" href="#kayit">Kayıt Ol</a></li>
+      <button id="temaBtn" class="btn btn-outline-light ms-3" onclick="temaDegistir()"> 🌙
+</button>
+
+    </ul>
+  </div>
+</nav>
+
+<div style="height:70px"></div>
+
+<!-- SLIDER -->
+<div id="markaSlider" class="carousel slide">
+  <div class="carousel-inner py-5 bg-light text-center">
+
+    <div class="carousel-item active">
+      <div class="brand-slide"><h3>Yamaha</h3></div>
+    </div>
+
+    <div class="carousel-item">
+      <div class="brand-slide"><h3>Honda</h3></div>
+    </div>
+
+    <div class="carousel-item">
+      <div class="brand-slide"><h3>Kawasaki</h3></div>
+    </div>
+
+  </div>
+
+  <button class="carousel-control-prev" data-bs-target="#markaSlider" data-bs-slide="prev">
+    <span id="prevArrow" class="custom-arrow arrow-yamaha">&lt;</span>
+  </button>
+  <button class="carousel-control-next" data-bs-target="#markaSlider" data-bs-slide="next">
+    <span id="nextArrow" class="custom-arrow arrow-yamaha">&gt;</span>
+  </button>
+</div>
+
+<!-- MARKA BİLGİ -->
+<div class="container my-5">
+  <div id="markaBilgi" class="p-4 rounded"></div>
+</div>
+
+<!-- MOTORLAR -->
+<section id="motorlar" class="py-5">
+  <div class="container">
+    <h2 class="text-white text-center mb-4">Motorlar</h2>
+    <div class="row g-4" id="motorKartlar"></div>
+  </div>
+</section>
+
+<!-- ÜRÜNLER -->
+<section id="urunler" class="py-5 bg-light">
+  <div class="container">
+    <h2 class="text-center mb-4">Ürünler</h2>
+    <div class="row g-4" id="urunKartlar"></div>
+  </div>
+</section>
+
+<!-- KAYIT -->
+<section id="kayit" class="py-5">
+  <div class="container">
+    <h2 class="text-white text-center mb-4">Kayıt Ol</h2>
+    <div class="row justify-content-center">
+      <div class="col-md-6">
+        <form class="card p-4" onsubmit="return sifreKontrol()">
+          <input class="form-control mb-3" placeholder="Ad Soyad" required>
+          <input type="email" class="form-control mb-3" placeholder="E-posta" required>
+          <input class="form-control mb-3" placeholder="Telefon" required>
+          <input id="sifre" type="password" class="form-control mb-3" placeholder="Şifre" required>
+          <input id="sifre2" type="password" class="form-control mb-3" placeholder="Şifre Tekrar" required>
+          <button class="btn btn-primary w-100">Kayıt Ol</button>
+          <div id="sonuc" class="alert mt-3 d-none text-center"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="bg-dark text-white text-center p-3">
+   © Enes Yıldız Tarafından Yapılmıştır
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+const body=document.body;
+const markaBilgi=document.getElementById("markaBilgi");
+const motorKartlar=document.getElementById("motorKartlar");
+const urunKartlar=document.getElementById("urunKartlar");
+const slider=document.getElementById("markaSlider");
+const prevArrow=document.getElementById("prevArrow");
+const nextArrow=document.getElementById("nextArrow");
+
+const data=[
+{
+ bg:"linear-gradient(135deg,#0d6efd,#001f54)",
+ arrow:"arrow-yamaha",
+ title:"Yamaha",
+ text:"Yamaha hız ve teknolojinin birleşimidir.",
+ motors:[
+  {name:"R1",desc:"SuperBike",img:"resimler/r1.jpg",info:"998cc, 200 HP, pist için üretilmiştir."},
+  {name:"MT-07",desc:"Şehir İçi/Naked",img:"resimler/mt7.jpg",info:"689cc, hafif ve çevik yapı şehir içi kullanım."}
+ ],
+ products:[
+  {name:"Yamaha Mont",img:"resimler/ymont.jpg"},
+  {name:"Yamaha Kask",img:"resimler/ykask.jpeg"}
+ ]
+},
+{
+ bg:"linear-gradient(135deg,#dc3545,#6f0000)",
+ arrow:"arrow-honda",
+ title:"Honda",
+ text:"Honda güvenilirlik ve kalite demektir.",
+ motors:[
+  {name:"CBR1000RR",desc:"SuperBike",img:"resimler/1000rr.jpg",info:"Yarış teknolojisi ile donatılmış agresif model."}
+ ],
+ products:[
+ {name:"Honda Eldiven",img:"resimler/heldiven.jpg"},
+  {name:"Honda Mont",img:"resimler/hmont.jpg"}
+ ]
+},
+{
+ bg:"linear-gradient(135deg,#198754,#003d1f)",
+ arrow:"arrow-kawasaki",
+ title:"Kawasaki",
+ text:"Saf performans ve agresif tasarım.",
+ motors:[
+  {name:"Z900",desc:"Şehir İçi /Naked",img:"resimler/Z900.jpg",info:"948cc, yüksek tork, deneyimsizler için riskli."}
+ ],
+ products:[
+  {name:"Kawasaki Eldiven",img:"resimler/keldiven.jpg"}
+ ]
+}
+];
+
+function update(i){
+ body.style.background=data[i].bg;
+ markaBilgi.style.background=data[i].bg;
+ markaBilgi.innerHTML=`<h3>${data[i].title}</h3><p>${data[i].text}</p>`;
+
+ prevArrow.className=`custom-arrow ${data[i].arrow}`;
+ nextArrow.className=`custom-arrow ${data[i].arrow}`;
+
+ motorKartlar.innerHTML="";
+ data[i].motors.forEach(m=>{
+  motorKartlar.innerHTML+=`
+  <div class="col-md-4">
+    <div class="card">
+      <img src="${m.img}" class="card-img-top">
+      <div class="card-body">
+        <h5>${m.name}</h5>
+        <p>${m.desc}</p>
+        <button class="btn btn-sm btn-primary" onclick="bilgiAc(this)">Detay Göster</button>
+        <div class="mt-2 d-none"><small>${m.info}</small></div>
+      </div>
+    </div>
+  </div>`;
+ });
+
+ urunKartlar.innerHTML="";
+ data[i].products.forEach(u=>{
+  urunKartlar.innerHTML+=`
+  <div class="col-md-3">
+    <div class="card text-center">
+      <img src="${u.img}" class="card-img-top">
+      <div class="card-body"><h6>${u.name}</h6></div>
+    </div>
+  </div>`;
+ });
+}
+
+slider.addEventListener("slide.bs.carousel",e=>update(e.to));
+window.onload=()=>update(0);
+
+function bilgiAc(btn){
+ const bilgi=btn.nextElementSibling;
+ bilgi.classList.toggle("d-none");
+ btn.innerHTML=bilgi.classList.contains("d-none")?"Detay Göster":"Detayı Gizle";
+}
+
+function sifreKontrol(){
+ const s1=document.getElementById("sifre").value;
+ const s2=document.getElementById("sifre2").value;
+ const sonuc=document.getElementById("sonuc");
+ sonuc.classList.remove("d-none");
+ sonuc.className=s1===s2?"alert alert-success":"alert alert-danger";
+ sonuc.innerHTML=s1===s2?"Kayıt başarılı":"Şifreler uyuşmuyor";
+ return false;
+}
+function temaDegistir(){
+  const body = document.body;
+  const btn = document.getElementById("temaBtn");
+
+  body.classList.toggle("dark-mode");
+
+  if(body.classList.contains("dark-mode")){
+    btn.innerHTML = "☀️";
+  }else{
+    btn.innerHTML = "🌙";
+  }
+}
+
+</script>
+
+</body>
+</html>
